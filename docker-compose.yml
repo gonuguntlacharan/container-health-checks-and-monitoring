@@ -1,0 +1,7 @@
+services:
+  health-demo:
+    build: .
+    container_name: health-demo
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

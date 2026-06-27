@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Container Health Checks & Monitoring Dashboard</title>
+    <meta name="description" content="A live demonstration of container startup, liveness, and readiness probes with interactive simulations.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-logo">
+                <span class="pulse-icon-logo"></span>
+                <h1>Container Monitor</h1>
+            </div>
+            <div class="uptime-badge">
+                Uptime: <span id="uptime-display">0s</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="grid-layout">
+            <!-- Probe Status Cards -->
+            <section class="probes-section">
+                <h2 class="section-title">Health Probes Status</h2>
+                <div class="probes-grid">
+                    <!-- Startup Probe -->
+                    <div class="probe-card" id="card-startup">
+                        <div class="probe-header">
+                            <span class="probe-title">Startup Probe</span>
+                            <span class="badge" id="badge-startup">Checking...</span>
+                        </div>
+                        <div class="probe-endpoint">GET /health/startup</div>
+                        <p class="probe-desc">Verifies if the application has completed initialization. If this fails, all other checks are paused.</p>
+                        <div class="status-indicator"></div>
+                    </div>
+
+                    <!-- Liveness Probe -->
+                    <div class="probe-card" id="card-liveness">
+                        <div class="probe-header">
+                            <span class="probe-title">Liveness Probe</span>
+                            <span class="badge" id="badge-liveness">Checking...</span>
+                        </div>
+                        <div class="probe-endpoint">GET /health/liveness</div>
+                        <p class="probe-desc">Verifies if the application is running and responsive. If this fails, the container is restarted.</p>
+                        <div class="status-indicator"></div>
+                    </div>
+
+                    <!-- Readiness Probe -->
+                    <div class="probe-card" id="card-readiness">
+                        <div class="probe-header">
+                            <span class="probe-title">Readiness Probe</span>
+                            <span class="badge" id="badge-readiness">Checking...</span>
+                        </div>
+                        <div class="probe-endpoint">GET /health/readiness</div>
+                        <p class="probe-desc">Verifies if the service is ready to accept traffic. If this fails, the load balancer stops routing requests here.</p>
+                        <div class="status-indicator"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- External Website Monitor -->
+            <section class="external-section">
+                <h2 class="section-title">External Website Monitor</h2>
+                <div class="external-grid">
+                    <!-- Form to Add Monitor -->
+                    <div class="simulator-card add-card">
+                        <h3>Add Website to Monitor</h3>
+                        <form id="add-site-form" onsubmit="addExternalSite(event)">
+                            <div class="input-group">
+                                <input type="text" id="site-name" placeholder="Website Name (e.g., Google)" required>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" id="site-url" placeholder="URL (e.g., google.com)" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Add Monitor</button>
+                        </form>
+                    </div>
+                    
+                    <!-- Monitored Sites List -->
+                    <div class="external-sites-list" id="external-sites-list">
+                        <!-- Loaded dynamically via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Failure Simulator -->
+            <section class="simulator-section">
+                <h2 class="section-title">Failure Simulator</h2>
+                <div class="simulator-card">
+                    <p class="simulator-intro">Trigger infrastructure events to see how probes react in real time:</p>
+                    
+                    <div class="simulator-actions">
+                        <div class="control-group">
+                            <h3>Database Service</h3>
+                            <div class="btn-group">
+                                <button id="btn-db-down" class="btn btn-danger" onclick="triggerSimulation('/simulate/db-down')">Disconnect DB</button>
+                                <button id="btn-db-up" class="btn btn-success" onclick="triggerSimulation('/simulate/db-up')">Reconnect DB</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <h3>Process State</h3>
+                            <button id="btn-deadlock" class="btn btn-danger btn-block" onclick="triggerSimulation('/simulate/deadlock')">Simulate Application Deadlock</button>
+                        </div>
+
+                        <div class="control-group recovery-group">
+                            <button id="btn-recover" class="btn btn-primary btn-block" onclick="triggerSimulation('/simulate/recover')">Recover All Systems</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logging Terminal -->
+            <section class="terminal-section">
+                <h2 class="section-title">Container Stdout & Probe Logs</h2>
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <span class="terminal-dot red"></span>
+                        <span class="terminal-dot yellow"></span>
+                        <span class="terminal-dot green"></span>
+                        <span class="terminal-title">docker logs health-demo -f</span>
+                    </div>
+                    <div class="terminal-body" id="log-console">
+                        <div class="log-line system">[SYSTEM] Container initiated. Waiting for startup...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Container Health Checks Demo &bull; Designed for Charan Cherry</p>
+        </footer>
+    </div>
+
+    <!-- JS Scripts -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
